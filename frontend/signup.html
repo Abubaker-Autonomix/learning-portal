@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Company Learning Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8 glass-panel p-8 rounded-xl shadow-lg">
+        <div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                Create a new account
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600">
+                Already have an account?
+                <a href="login.html" class="font-medium text-indigo-600 hover:text-indigo-500">
+                    Sign in
+                </a>
+            </p>
+        </div>
+        <form id="signupForm" class="mt-8 space-y-6">
+            <div id="message-area" class="hidden rounded-md p-4"></div>
+
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div>
+                    <label for="name" class="sr-only">Full Name</label>
+                    <input id="name" name="name" type="text" autocomplete="name" required
+                        class="appearance-none rounded-none rounded-t-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                        placeholder="Full Name">
+                </div>
+                <div>
+                    <label for="email-address" class="sr-only">Email address</label>
+                    <input id="email-address" name="email" type="email" autocomplete="email" required
+                        class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                        placeholder="Email address">
+                </div>
+                <div>
+                    <label for="password" class="sr-only">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" required
+                        class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                        placeholder="Password">
+                </div>
+                <div>
+                    <label for="password-confirm" class="sr-only">Confirm Password</label>
+                    <input id="password-confirm" name="password_confirm" type="password" required
+                        class="appearance-none rounded-none rounded-b-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                        placeholder="Confirm Password">
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <span class="block text-sm font-medium text-gray-700 mb-2">I am a:</span>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <input id="role-student" name="role" type="radio" value="student" checked
+                            class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300">
+                        <label for="role-student" class="ml-2 block text-sm text-gray-900">
+                            Learner
+                        </label>
+                    </div>
+                    <div class="flex items-center">
+                        <input id="role-team" name="role" type="radio" value="team"
+                            class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300">
+                        <label for="role-team" class="ml-2 block text-sm text-gray-900">
+                            Team / Instructor
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <button type="submit" id="submitBtn"
+                    class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Create Account
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email-address').value;
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('password-confirm').value;
+            const role = document.querySelector('input[name="role"]:checked').value;
+
+            const msgArea = document.getElementById('message-area');
+            const btn = document.getElementById('submitBtn');
+
+            msgArea.classList.add('hidden');
+            msgArea.className = 'hidden rounded-md p-4 mb-4'; // reset classes
+
+            if (password !== passwordConfirm) {
+                msgArea.textContent = "Passwords do not match.";
+                msgArea.classList.add('bg-red-50', 'text-red-800');
+                msgArea.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = 'Creating Account...';
+
+            try {
+                const response = await fetch('../backend/signup.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    msgArea.textContent = data.message;
+                    msgArea.classList.add('bg-green-50', 'text-green-800', 'block');
+                    msgArea.classList.remove('hidden');
+                    // Reset form
+                    document.getElementById('signupForm').reset();
+                    btn.innerHTML = 'Redirecting...';
+                    setTimeout(() => window.location.href = 'login.html', 1500);
+                } else {
+                    throw new Error(data.error || 'Registration failed');
+                }
+            } catch (err) {
+                msgArea.textContent = err.message;
+                msgArea.classList.add('bg-red-50', 'text-red-800', 'block');
+                msgArea.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = 'Create Account';
+            }
+        });
+    </script>
+</body>
+
+</html>

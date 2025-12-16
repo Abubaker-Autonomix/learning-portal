@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Modules - Team Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+
+<body class="bg-gray-50">
+    <script>
+        // Auth & Param Check
+        const params = new URLSearchParams(window.location.search);
+        const courseId = params.get('course_id');
+        if (!courseId) window.location.href = 'dashboard.html';
+
+        fetch('../../backend/check_auth.php')
+            .then(res => res.json())
+            .then(data => {
+                if (!data.authenticated || data.role !== 'team') window.location.href = '../login.html';
+                document.getElementById('user-name').textContent = data.name;
+            });
+    </script>
+
+    <nav class="bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-white text-xl font-bold">Team Portal</span>
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="dashboard.html"
+                            class="text-gray-300 hover:bg-gray-700 px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                        <span class="text-gray-400">/</span>
+                        <span id="course-title-nav" class="text-white font-medium">Course Modules</span>
+                    </div>
+                </div>
+                <div>
+                    <span id="user-name" class="text-white mr-4">Instructor</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <div class="px-4 py-6 sm:px-0">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="page-title" class="text-2xl font-bold">Manage Modules</h2>
+                <button onclick="openModal()" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Add
+                    Module</button>
+            </div>
+
+            <div id="module-list" class="space-y-4">
+                <p class="text-gray-500">Loading modules...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="moduleModal" class="fixed z-10 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog"
+        aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div
+                class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <form id="moduleForm">
+                    <input type="hidden" name="course_id" id="form-course-id">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Module Title</label>
+                            <input type="text" name="title" required
+                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Video URL (link to
+                                MP4/YouTube)</label>
+                            <input type="text" name="video_url"
+                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Lecture Notes (PDF/Text
+                                Upload)</label>
+                            <input type="file" name="notes_file"
+                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Additional Text Notes</label>
+                            <textarea name="notes_text"
+                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                                rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit"
+                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 sm:ml-3 sm:w-auto sm:text-sm">
+                            Save Module
+                        </button>
+                        <button type="button" onclick="closeModal()"
+                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('form-course-id').value = courseId;
+
+        // Load Course Info
+        fetch(`../../backend/get_course.php?id=${courseId}`)
+            .then(res => res.json())
+            .then(data => {
+                const title = data.title || 'Course';
+                document.getElementById('course-title-nav').textContent = title;
+                document.getElementById('page-title').textContent = `Manage Modules: ${title}`;
+            });
+
+        // Load Modules
+        function loadModules() {
+            fetch(`../../backend/list_modules.php?course_id=${courseId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('module-list');
+                    list.innerHTML = '';
+                    if (data.length === 0) list.innerHTML = '<p class="text-gray-500">No modules yet.</p>';
+
+                    data.forEach(mod => {
+                        const item = `
+                            <div class="bg-white p-4 rounded shadow flex justify-between items-center group">
+                                <div>
+                                    <h3 class="text-lg font-bold">${mod.title}</h3>
+                                    <p class="text-sm text-gray-600">${mod.video_url ? 'Video: Yes' : 'Video: No'} | ${mod.notes_url ? 'File: Yes' : 'File: No'}</p>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <button onclick="openQuizModal(${mod.id})" class="text-indigo-600 hover:text-indigo-900 text-sm">Add Quiz</button>
+                                    <button onclick="deleteModule(${mod.id})" class="text-red-500 hover:text-red-700">Delete</button>
+                                </div>
+                            </div>
+                        `;
+                        list.innerHTML += item;
+                    });
+                });
+        }
+
+        // Add Module
+        document.getElementById('moduleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            const res = await fetch('../../backend/add_module.php', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (res.ok) {
+                closeModal();
+                e.target.reset();
+                loadModules();
+            } else {
+                alert('Failed to add module');
+            }
+        });
+
+        // Add Quiz Modal Logic
+        function openQuizModal(moduleId) {
+            const question = prompt("Enter Question:");
+            if (!question) return;
+            const opt1 = prompt("Option 1:");
+            const opt2 = prompt("Option 2:");
+            const opt3 = prompt("Option 3:");
+            const opt4 = prompt("Option 4:");
+            const correct = prompt("Correct Option (Matches one of the options exactly):");
+
+            if (question && opt1 && opt2 && opt3 && opt4 && correct) {
+                fetch('../../backend/add_quiz.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        module_id: moduleId,
+                        question: question,
+                        options: [opt1, opt2, opt3, opt4],
+                        correct_answer: correct
+                    })
+                }).then(res => res.json())
+                    .then(data => alert(data.message || data.error));
+            } else {
+                alert('All fields required for quiz.');
+            }
+        }
+
+        // Delete Module
+        async function deleteModule(id) {
+            if (!confirm('Delete this module?')) return;
+            await fetch('../../backend/delete_module.php', {
+                method: 'POST',
+                body: JSON.stringify({ id })
+            });
+            loadModules();
+        }
+
+        function openModal() { document.getElementById('moduleModal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('moduleModal').classList.add('hidden'); }
+
+        loadModules();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Lumina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: { primary: { 500: '#6366f1', 600: '#4f46e5' } }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <script src="../assets/theme.js"></script>
+    <script>
+        // Auth Check... (Same logic)
+        fetch('../../backend/check_auth.php')
+            .then(res => res.json())
+            .then(data => {
+                if (!data.authenticated) window.location.href = '../login.html';
+                if (data.role !== 'student') window.location.href = '../login.html';
+                document.getElementById('user-name').textContent = data.name;
+            });
+
+        function logout() {
+            window.location.href = '../login.html';
+        }
+    </script>
+
+    <nav class="glass sticky top-0 z-40 border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-8">
+                    <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-600 text-2xl font-bold">Lumina
+                        Student</span>
+                    <div class="hidden md:block relative">
+                        <input type="text" id="common-search" onkeyup="searchCourses()" placeholder="Search courses..."
+                            class="pl-10 pr-4 py-2 rounded-full border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-indigo-500 w-64 transition-all focus:w-80">
+                        <svg class="w-5 h-5 absolute left-3 top-2.5 text-gray-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Notifications -->
+                    <div class="relative group">
+                        <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 relative">
+                            <svg class="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                                </path>
+                            </svg>
+                            <span id="notif-badge"
+                                class="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full hidden"></span>
+                        </button>
+                        <div id="notif-dropdown"
+                            class="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 hidden group-hover:block z-50 p-2">
+                            <h4 class="px-4 py-2 font-bold text-sm text-gray-500 dark:text-gray-400">Notifications</h4>
+                            <div id="notif-list" class="max-h-64 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleTheme()"
+                        class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                        <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                            </path>
+                        </svg>
+                    </button>
+                    <span id="user-name" class="font-medium">Student</span>
+                    <button onclick="logout()"
+                        class="text-gray-500 hover:text-red-500 transition text-sm">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8 animate-fade-in-up">
+        <div class="px-4 py-6 sm:px-0">
+            <div class="glass rounded-2xl p-8 shadow-sm">
+                <h2 class="text-3xl font-bold mb-8">My Dashboard</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div
+                        class="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-6 text-white shadow-lg shadow-indigo-500/30 transform hover:scale-105 transition duration-300">
+                        <h3 class="font-medium opacity-80">Enrolled Courses</h3>
+                        <p class="text-4xl font-bold mt-2 text-blue-600 dark:text-white">0</p>
+                    </div>
+                    <div
+                        class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl p-6 text-white shadow-lg shadow-emerald-500/30 transform hover:scale-105 transition duration-300">
+                        <h3 class="font-medium opacity-80">Completed Modules</h3>
+                        <p id="total-completed" class="text-4xl font-bold mt-2">0</p>
+                    </div>
+                </div>
+
+                <div id="certificates-section" class="mt-8 hidden">
+                    <h3 class="text-lg font-medium mb-4">Your Certificates</h3>
+                    <div id="cert-list" class="flex flex-wrap gap-4"></div>
+                </div>
+
+                <div class="mt-8">
+                    <h3 class="text-lg font-medium">Available Courses</h3>
+                    <div id="student-course-list" class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <p class="text-gray-500">Loading courses...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="../assets/widgets/chat.js"></script>
+    <script>
+        // Init
+        loadStudentCourses();
+        loadNotifications();
+
+        let searchTimeout;
+        function searchCourses() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => loadStudentCourses(), 300);
+        }
+
+        async function loadStudentCourses() {
+            const query = document.getElementById('common-search').value;
+            // Load Progress
+            const progRes = await fetch('../../backend/get_progress.php');
+            const progressData = await progRes.json();
+
+            // Render Stats
+            let totalActive = Object.keys(progressData).length;
+            let totalDone = Object.values(progressData).filter(p => p.is_finished).length;
+
+            document.querySelector('.text-blue-600').textContent = totalActive;
+            document.getElementById('total-completed').textContent = totalDone;
+
+            // Render Certificates
+            const certSection = document.getElementById('certificates-section');
+            const certList = document.getElementById('cert-list');
+            certList.innerHTML = '';
+
+            let hasCerts = false;
+            fetch('../../backend/list_courses.php').then(r => r.json()).then(courses => {
+                courses.forEach(course => {
+                    const prog = progressData[course.id];
+                    if (prog && prog.is_finished) {
+                        hasCerts = true;
+                        certSection.classList.remove('hidden');
+                        certList.innerHTML += `
+                            <a href="../../backend/generate_certificate.php?course_id=${course.id}" target="_blank" class="flex items-center space-x-2 bg-yellow-50 border border-yellow-200 p-4 rounded-lg text-yellow-800 hover:bg-yellow-100 transition">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.699-3.181A1 1 0 0118 2.724v9.062a1 1 0 01-.197.585l-4.502 7.027A1 1 0 0112.502 20h-5a1 1 0 01-.8-.4l-4.502-7.027A1 1 0 012 11.786V2.724a1 1 0 011.347-.954L5 4.905V3a1 1 0 011-1h4zM8 4V3H6v1h2zm2 0V3h2v1h-2z" clip-rule="evenodd"></path></svg>
+                                <span>Certificate: ${course.title}</span>
+                            </a>
+                        `;
+                    }
+                });
+            });
+
+            fetch(`../../backend/search_courses.php?q=${encodeURIComponent(query)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('student-course-list');
+                    container.innerHTML = '';
+                    if (data.length === 0) {
+                        container.innerHTML = '<div class="col-span-3 text-center py-10 text-gray-500">No courses found matching your criteria.</div>';
+                        return;
+                    }
+                    data.forEach(course => {
+                        const prog = progressData[course.id];
+                        const percent = prog ? prog.percent : 0;
+                        const isBookmarked = course.is_bookmarked > 0;
+
+                        const card = `
+                            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-xl hover:shadow-xl transition duration-300 group border border-gray-100 dark:border-gray-700 relative">
+                                <button onclick="toggleBookmark(event, ${course.id})" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/80 dark:bg-black/50 hover:bg-white dark:hover:bg-black text-red-500 transition">
+                                    <svg class="w-5 h-5" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                                </button>
+                                <div class="p-6 cursor-pointer" onclick="window.location.href='player.html?course_id=${course.id}'">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-10 h-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        </div>
+                                        <div class="ml-3">
+                                            <h4 class="text-lg font-bold group-hover:text-indigo-600 transition">${course.title}</h4>
+                                            <p class="text-sm text-gray-500 dark:text-gray-400">By ${course.instructor_name}</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-4">${course.description || 'No description provided.'}</p>
+                                    
+                                    <div class="mb-4">
+                                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                            <span>Progress</span>
+                                            <span>${percent}%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                            <div class="bg-indigo-600 h-1.5 rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        // Wrapper technique for grid formatting
+                        const wrapper = document.createElement('div');
+                        wrapper.innerHTML = card;
+                        container.appendChild(wrapper.firstElementChild);
+                    });
+                });
+        }
+
+        async function toggleBookmark(e, id) {
+            e.stopPropagation(); // Prevent card click
+            const btn = e.currentTarget;
+            const res = await fetch('../../backend/toggle_bookmark.php', { method: 'POST', body: JSON.stringify({ course_id: id }) });
+            const data = await res.json();
+
+            const svg = btn.querySelector('svg');
+            if (data.bookmarked) svg.setAttribute('fill', 'currentColor');
+            else svg.setAttribute('fill', 'none');
+        }
+
+        async function loadNotifications() {
+            const res = await fetch('../../backend/get_notifications.php');
+            const data = await res.json();
+            const list = document.getElementById('notif-list');
+            const badge = document.getElementById('notif-badge');
+
+            list.innerHTML = '';
+            if (data.length > 0) {
+                badge.classList.remove('hidden');
+                data.forEach(n => {
+                    list.innerHTML += `<div class="px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-700 text-sm">
+                        <p class="text-gray-800 dark:text-gray-200">${n.message}</p>
+                        <span class="text-xs text-gray-400">${new Date(n.created_at).toLocaleDateString()}</span>
+                    </div>`;
+                });
+            } else {
+                list.innerHTML = '<div class="px-4 py-3 text-sm text-gray-500 text-center">No notifications</div>';
+            }
+        }
+    </script>
+</body>
+
+</html>

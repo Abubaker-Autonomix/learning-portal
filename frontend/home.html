@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Company Learning Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body class="bg-gray-50">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-indigo-600 mr-8">LearnCorp</span>
+                    <nav class="hidden md:flex space-x-8">
+                        <a href="#"
+                            class="text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 border-indigo-500 text-sm font-medium">
+                            Dashboard
+                        </a>
+                        <a href="student/courses.html"
+                            class="text-gray-500 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium">
+                            My Courses
+                        </a>
+                        <a href="team/admin.html"
+                            class="text-gray-500 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium">
+                            Team Zone
+                        </a>
+                    </nav>
+                </div>
+                <div class="flex items-center">
+                    <button
+                        class="bg-indigo-50 p-1 rounded-full text-indigo-400 hover:text-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <span class="sr-only">View notifications</span>
+                        <!-- Bell Icon -->
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                    </button>
+                    <div class="ml-3 relative">
+                        <div class="flex items-center">
+                            <img class="h-8 w-8 rounded-full"
+                                src="https://ui-avatars.com/api/?name=User+Name&background=random" alt="">
+                            <span class="ml-2 text-sm font-medium text-gray-700">User Name</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow">
+            <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                <!-- Replace with your content -->
+                <div class="px-4 py-6 sm:px-0">
+                    <h1 class="text-2xl font-semibold text-gray-900">Welcome back!</h1>
+
+                    <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <!-- Card 1 -->
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3">
+                                        <svg class="h-6 w-6 text-white" stroke="currentColor" fill="none"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Courses in Progress
+                                            </dt>
+                                            <dd class="text-lg font-medium text-gray-900">3</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+                                        <svg class="h-6 w-6 text-white" stroke="currentColor" fill="none"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Completed Courses
+                                            </dt>
+                                            <dd class="text-lg font-medium text-gray-900">12</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+                                        <svg class="h-6 w-6 text-white" stroke="currentColor" fill="none"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Certificates</dt>
+                                            <dd class="text-lg font-medium text-gray-900">5</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <h2 class="text-lg leading-6 font-medium text-gray-900">Recommended for you</h2>
+                        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            <!-- Course Card 1 -->
+                            <div class="bg-white overflow-hidden shadow rounded-lg">
+                                <div class="h-48 bg-gray-200"></div> <!-- Placeholder image -->
+                                <div class="p-4">
+                                    <h3 class="text-lg font-medium text-gray-900">Introduction to Leadership</h3>
+                                    <p class="mt-1 text-sm text-gray-500">Learn the basics of leading a team
+                                        effectively.</p>
+                                    <div class="mt-4">
+                                        <a href="#"
+                                            class="text-indigo-600 hover:text-indigo-900 font-medium text-sm">Start
+                                            Course &rarr;</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Course Card 2 -->
+                            <div class="bg-white overflow-hidden shadow rounded-lg">
+                                <div class="h-48 bg-gray-200"></div> <!-- Placeholder image -->
+                                <div class="p-4">
+                                    <h3 class="text-lg font-medium text-gray-900">Productivity Masterclass</h3>
+                                    <p class="mt-1 text-sm text-gray-500">Boost your efficiency and get things done.</p>
+                                    <div class="mt-4">
+                                        <a href="#"
+                                            class="text-indigo-600 hover:text-indigo-900 font-medium text-sm">Start
+                                            Course &rarr;</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Course Card 3 -->
+                            <div class="bg-white overflow-hidden shadow rounded-lg">
+                                <div class="h-48 bg-gray-200"></div> <!-- Placeholder image -->
+                                <div class="p-4">
+                                    <h3 class="text-lg font-medium text-gray-900">Financial Planning 101</h3>
+                                    <p class="mt-1 text-sm text-gray-500">Understand the fundamentals of corporate
+                                        finance.</p>
+                                    <div class="mt-4">
+                                        <a href="#"
+                                            class="text-indigo-600 hover:text-indigo-900 font-medium text-sm">Start
+                                            Course &rarr;</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /End replace -->
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Player - Learning Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .active-module {
+            border-left: 4px solid #4F46E5;
+            background-color: #EEF2FF;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 flex flex-col h-screen overflow-hidden">
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const courseId = params.get('course_id');
+        if (!courseId) window.location.href = 'dashboard.html';
+
+        fetch('../../backend/check_auth.php')
+            .then(res => res.json())
+            .then(data => {
+                if (!data.authenticated || data.role !== 'student') window.location.href = '../login.html';
+            });
+    </script>
+
+    <!-- Top Bar -->
+    <header class="bg-white shadow z-10 flex-shrink-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 id="course-title" class="text-xl font-bold text-gray-900">Loading Course...</h1>
+            <a href="dashboard.html" class="text-indigo-600 hover:text-indigo-800">Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Main Content (Video) -->
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="aspect-w-16 aspect-h-9 bg-black rounded shadow-lg overflow-hidden relative mb-6">
+                    <iframe id="video-frame" class="w-full h-[500px]" src="" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+                    <div id="no-video" class="hidden absolute inset-0 flex items-center justify-center text-white">No
+                        Video Available</div>
+                </div>
+
+                <div class="bg-white p-6 rounded shadow mb-6">
+                    <h2 id="module-title" class="text-2xl font-bold mb-4">Select a module</h2>
+                    <div id="notes-content" class="prose max-w-none text-gray-700"></div>
+                    <div id="download-link" class="mt-4 pt-4 border-t hidden">
+                        <a href="#" target="_blank" class="text-indigo-600 hover:underline flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                </path>
+                            </svg>
+                            Download Lecture Notes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Sidebar (Modules) -->
+        <aside class="w-80 bg-white border-l overflow-y-auto hidden md:block">
+            <div class="p-4 border-b">
+                <h3 class="font-bold text-gray-700">Course Content</h3>
+            </div>
+            <ul id="playlist" class="divide-y divide-gray-200">
+                <li class="p-4 text-gray-500 text-sm">Loading modules...</li>
+            </ul>
+        </aside>
+    </div>
+
+    <script>
+        let modules = [];
+        let currentIndex = -1;
+
+        // Init
+        fetch(`../../backend/get_course.php?id=${courseId}`)
+            .then(res => res.json())
+            .then(data => document.getElementById('course-title').textContent = data.title);
+
+        fetch(`../../backend/list_modules.php?course_id=${courseId}`)
+            .then(res => res.json())
+            .then(data => {
+                modules = data;
+                renderPlaylist();
+                if (modules.length > 0) loadModule(0);
+            });
+
+        function renderPlaylist() {
+            const list = document.getElementById('playlist');
+            list.innerHTML = '';
+            modules.forEach((mod, idx) => {
+                const li = document.createElement('li');
+                li.className = `p-4 cursor-pointer hover:bg-gray-50 transition ${idx === currentIndex ? 'active-module' : ''}`;
+                li.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="mr-3 text-gray-400 text-sm">${idx + 1}</span>
+                        <span class="text-sm font-medium text-gray-900">${mod.title}</span>
+                    </div>
+                `;
+                li.onclick = () => loadModule(idx);
+                list.appendChild(li);
+            });
+        }
+
+        function loadModule(index) {
+            currentIndex = index;
+            const mod = modules[index];
+
+            renderPlaylist(); // Update active state
+
+            document.getElementById('module-title').textContent = mod.title;
+            document.getElementById('notes-content').innerHTML = mod.notes_text ? mod.notes_text.replace(/\n/g, '<br>') : 'No text notes.';
+
+            // Video
+            const videoFrame = document.getElementById('video-frame');
+            const noVideo = document.getElementById('no-video');
+
+            if (mod.video_url) {
+                // Simple check for YouTube ID if needed, or just trust iframe src
+                // If it's a youtube watch URL, convert to embed
+                let url = mod.video_url;
+                if (url.includes('watch?v=')) {
+                    const videoId = url.split('v=')[1].split('&')[0];
+                    url = `https://www.youtube.com/embed/${videoId}`;
+                }
+                videoFrame.src = url;
+                videoFrame.classList.remove('hidden');
+                noVideo.classList.add('hidden');
+            } else {
+                videoFrame.classList.add('hidden');
+                noVideo.classList.remove('hidden');
+            }
+
+            // File Download
+            const dlLink = document.getElementById('download-link');
+            if (mod.notes_url) {
+                dlLink.classList.remove('hidden');
+                dlLink.querySelector('a').href = '../../' + mod.notes_url;
+            } else {
+                dlLink.classList.add('hidden');
+            }
+
+            // Load Quiz
+            loadQuiz(mod.id);
+        }
+
+        function loadQuiz(moduleId) {
+            // Remove existing quiz container if any
+            const existing = document.getElementById('quiz-container');
+            if (existing) existing.remove();
+
+            // Simple "Mark Complete" if no quiz, or Quiz UI
+            fetch(`../../backend/get_quiz.php?module_id=${moduleId}`)
+                .then(res => res.json())
+                .then(questions => {
+                    const container = document.createElement('div');
+                    container.id = 'quiz-container';
+                    container.className = 'mt-6 bg-white p-6 rounded shadow';
+
+                    if (questions.length === 0) {
+                        container.innerHTML = `
+                            <h3 class="font-bold text-lg mb-4">Module Completion</h3>
+                            <button onclick="markComplete(${moduleId})" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">Mark as Completed</button>
+                        `;
+                    } else {
+                        container.innerHTML = `<h3 class="font-bold text-lg mb-4">Quiz</h3>`;
+                        questions.forEach((q, i) => {
+                            container.innerHTML += `
+                                <div class="mb-4">
+                                    <p class="font-medium mb-2">${i + 1}. ${q.question}</p>
+                                    <div class="space-y-2">
+                                        ${q.options.map(opt => `
+                                            <label class="flex items-center space-x-3">
+                                                <input type="radio" name="q_${q.id}" value="${opt}" class="h-4 w-4 text-indigo-600">
+                                                <span>${opt}</span>
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        container.innerHTML += `<button onclick="submitQuiz(${moduleId})" class="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700">Submit Quiz</button>`;
+                    }
+
+                    document.querySelector('main > div').appendChild(container);
+                });
+        }
+
+        async function markComplete(moduleId) {
+            await fetch('../../backend/update_progress.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    course_id: new URLSearchParams(window.location.search).get('course_id'),
+                    module_id: moduleId
+                })
+            });
+            alert('Module Completed!');
+            // Refresh playlist or active state
+        }
+
+        async function submitQuiz(moduleId) {
+            const inputs = document.querySelectorAll('#quiz-container input:checked');
+            const answers = {};
+            inputs.forEach(inp => {
+                const qId = inp.name.replace('q_', '');
+                answers[qId] = inp.value;
+            });
+
+            const res = await fetch('../../backend/update_progress.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    course_id: new URLSearchParams(window.location.search).get('course_id'),
+                    module_id: moduleId,
+                    answers: answers
+                })
+            });
+
+            const data = await res.json();
+            alert(`Quiz Submitted! Score: ${data.score}%`);
+        }
+    </script>
+</body>
+
+</html>
